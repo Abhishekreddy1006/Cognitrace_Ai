@@ -188,36 +188,50 @@ def _resolve_frontend_dist_dir() -> Optional[pathlib.Path]:
 
 
 _FRONTEND_DIST_DIR = _resolve_frontend_dist_dir()
+_SPA_FALLBACK_MOUNTED = False
+
+
+def mount_spa_fallback() -> None:
+    """Register root and SPA catch-all routes after any sub-apps (such as /gradio) are mounted."""
+    global _SPA_FALLBACK_MOUNTED
+    if _SPA_FALLBACK_MOUNTED:
+        return
+    _SPA_FALLBACK_MOUNTED = True
+
+    if _FRONTEND_DIST_DIR is not None:
+        @app.get("/", include_in_schema=False)
+        async def serve_spa_root():
+            """Serve the compiled React frontend entrypoint."""
+            return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa_fallback(full_path: str):
+            """Serve static frontend files if present, otherwise fall back to React Router index.html."""
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="API endpoint not found.")
+
+            candidate = (_FRONTEND_DIST_DIR / full_path).resolve()
+            if candidate.is_relative_to(_FRONTEND_DIST_DIR) and candidate.is_file():
+                return FileResponse(str(candidate))
+
+            return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
+    else:
+        @app.get("/")
+        async def root():
+            """Root landing endpoint when running backend standalone without a frontend build."""
+            return {
+                "message": "Welcome to CogniTrace Dataset Collection Platform API Foundation",
+                "health_check": f"{settings.API_V1_STR}/health",
+                "lecture_portal": "/lecture",
+                "documentation": "/docs"
+            }
+
 
 if _FRONTEND_DIST_DIR is not None:
     _FRONTEND_ASSETS_DIR = _FRONTEND_DIST_DIR / "assets"
     if _FRONTEND_ASSETS_DIR.is_dir():
         app.mount("/assets", StaticFiles(directory=str(_FRONTEND_ASSETS_DIR)), name="frontend-assets")
 
-    @app.get("/", include_in_schema=False)
-    async def serve_spa_root():
-        """Serve the compiled React frontend entrypoint."""
-        return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def serve_spa_fallback(full_path: str):
-        """Serve static frontend files if present, otherwise fall back to React Router index.html."""
-        if full_path == "api" or full_path.startswith("api/"):
-            raise HTTPException(status_code=404, detail="API endpoint not found.")
-
-        candidate = (_FRONTEND_DIST_DIR / full_path).resolve()
-        if candidate.is_relative_to(_FRONTEND_DIST_DIR) and candidate.is_file():
-            return FileResponse(str(candidate))
-
-        return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
-else:
-    @app.get("/")
-    async def root():
-        """Root landing endpoint when running backend standalone without a frontend build."""
-        return {
-            "message": "Welcome to CogniTrace Dataset Collection Platform API Foundation",
-            "health_check": f"{settings.API_V1_STR}/health",
-            "lecture_portal": "/lecture",
-            "documentation": "/docs"
-        }
+if os.getenv("DEFER_SPA_FALLBACK") != "1":
+    mount_spa_fallback()
 
