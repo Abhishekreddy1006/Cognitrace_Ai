@@ -31,9 +31,11 @@ export default function FocusMonitor({
   getCurrentTimeSec,
   getPlayerState,
   onSeekTo,
-  isLectureEnded = false
+  isLectureEnded = false,
+  onPauseVideo,
+  onPlayVideo
 }) {
-  // Wizard Stages: 'IDLE' -> 'CONSENT' -> 'SETUP' -> 'CALIBRATING' -> 'ACTIVE'
+  // Wizard Stages: 'IDLE' -> 'CONSENT' -> 'SETUP' -> 'CALIBRATING' -> 'ALAIIVE'
   const [wizardStage, setWizardStage] = useState('IDLE');
   const [isMonitoringActive, setIsMonitoringActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -44,6 +46,13 @@ export default function FocusMonitor({
   const [distractionScore, setDistractionScore] = useState(0);
   const [eventsCount, setEventsCount] = useState(0);
   const [currentNotification, setCurrentNotification] = useState(null);
+
+  // Real-Time YOLO Mobile Detection State & Props
+  const [mobileDetected, setMobileDetected] = useState(false);
+  const [mobilePercentage, setMobilePercentage] = useState(0.0);
+  const [mobileConfidence, setMobileConfidence] = useState(0.0);
+  const [mobileBoxes, setMobileBoxes] = useState([]);
+  const [mobileAnnotatedFrame, setMobileAnnotatedFrame] = useState(null);
 
   // Diagnostics & Modals State
   const [frameQuality, setFrameQuality] = useState(null);
@@ -58,14 +67,21 @@ export default function FocusMonitor({
   const [showDevPanel, setShowDevPanel] = useState(false);
   const [showDemoMode, setShowDemoMode] = useState(false);
 
-  // Refs for processing loop
+  // Refs for processing loop & Mobile detection
   const processingLoopRef = useRef(null);
   const lastTelemetrySyncRef = useRef(0);
   const isEvaluatingRef = useRef(false);
 
+  const mobileWsRef = useRef(null);
+  const mobileDetectTimerRef = useRef(null);
+  const isMobileDetectingRef = useRef(false);
+  const isMobilePausedLocalRef = useRef(false);
+  const consecutiveZeroDetectionsRef = useRef(0);
+  const lastMobileSpeechTimeRef = useRef(0);
+
   // Initial load check
   useEffect(() => {
-    const savedConsent = sessionStorage.getItem('cognitrace_focus_consent');
+    const savedConsent = sessionStorage.getItem('LearnAI_focus_consent');
     if (savedConsent === 'ENABLED') {
       startMonitoringFlow();
     }
@@ -83,7 +99,7 @@ export default function FocusMonitor({
   };
 
   const handleConsentGranted = () => {
-    sessionStorage.setItem('cognitrace_focus_consent', 'ENABLED');
+    sessionStorage.setItem('LearnAI_focus_consent', 'ENABLED');
     setShowConsentModal(false);
     setShowSetupModal(true);
     setWizardStage('SETUP');
@@ -108,7 +124,7 @@ export default function FocusMonitor({
   const handleCalibrationComplete = (baseline) => {
     setPersonalBaseline(baseline);
     setShowCalibrationModal(false);
-    setWizardStage('ACTIVE');
+    setWizardStage('ALAIIVE');
     setIsMonitoringActive(true);
     setIsPaused(false);
 
@@ -127,6 +143,146 @@ export default function FocusMonitor({
     setWizardStage('SETUP');
   };
 
+  // Web Speech API Voice Warning for Mobile Phone Detection
+  const triggerMobileVoiceAlert = () => {
+    const now = Date.now();
+    // Throttle voice alert so it doesn't repeat continuously (at most once every 5 seconds)
+    if (now - lastMobileSpeechTimeRef.current < 5000) return;
+    lastMobileSpeechTimeRef.current = now;
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance("Mobile detected. Keep focused.");
+        utterance.lang = 'en-US';
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('Speech synthesis alert error:', err);
+      }
+    }
+  };
+
+  // Process detection result from YOLO backend
+  const handleMobileDetectionResult = (data) => {
+    if (!data) return;
+    const detected = Boolean(data.detected);
+    const percentage = typeof data.percentage === 'number' ? data.percentage : 0.0;
+    const confidence = typeof data.confidence === 'number' ? data.confidence : 0.0;
+    const boxes = data.boxes || [];
+    const annotated = data.annotated_frame || null;
+
+    setMobileDetected(detected);
+    setMobilePercentage(percentage);
+    setMobileConfidence(confidence);
+    setMobileBoxes(boxes);
+    if (annotated) setMobileAnnotatedFrame(annotated);
+
+    if (detected && percentage > 0) {
+      consecutiveZeroDetectionsRef.current = 0;
+      // Auto-pause video on mobile detection
+      if (!isMobilePausedLocalRef.current) {
+        isMobilePausedLocalRef.current = true;
+        if (onPauseVideo) onPauseVideo();
+      }
+      triggerMobileVoiceAlert();
+    } else {
+      // 0% mobile area detected
+      consecutiveZeroDetectionsRef.current += 1;
+      // Automatically resume video when phone is removed (2 consecutive frames ~750ms debounce)
+      if (consecutiveZeroDetectionsRef.current >= 2 && isMobilePausedLocalRef.current) {
+        isMobilePausedLocalRef.current = false;
+        if (onPlayVideo) onPlayVideo();
+      }
+    }
+  };
+
+  // Continuous YOLO Mobile Detection Loop via WebSocket with HTTP POST fallback
+  useEffect(() => {
+    if (!isMonitoringActive || isPaused) {
+      if (mobileDetectTimerRef.current) {
+        clearInterval(mobileDetectTimerRef.current);
+        mobileDetectTimerRef.current = null;
+      }
+      if (mobileWsRef.current) {
+        try { mobileWsRef.current.close(); } catch (_) {}
+        mobileWsRef.current = null;
+      }
+      return;
+    }
+
+    // Try WebSocket connection
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProto}//${window.location.host}/api/v1/mobile/ws`;
+    try {
+      const ws = new WebSocket(wsUrl);
+      mobileWsRef.current = ws;
+
+      ws.onmessage = (event) => {
+        try {
+          const res = JSON.parse(event.data);
+          handleMobileDetectionResult(res);
+        } catch (e) {
+          console.warn('Mobile WS message parse error:', e);
+        }
+      };
+
+      ws.onerror = () => {
+        console.warn('Mobile WS connection error, using HTTP fallback');
+      };
+    } catch (e) {
+      console.warn('WebSocket init exception, using HTTP fallback:', e);
+    }
+
+    const captureCanvas = document.createElement('canvas');
+    captureCanvas.width = 320;
+    captureCanvas.height = 240;
+    const captureCtx = captureCanvas.getContext('2d');
+
+    mobileDetectTimerRef.current = setInterval(async () => {
+      if (isMobileDetectingRef.current) return;
+      const video = cameraService.videoElement;
+      if (!video || video.readyState < 2) return;
+
+      isMobileDetectingRef.current = true;
+      try {
+        captureCtx.drawImage(video, 0, 0, 320, 240);
+        const b64 = captureCanvas.toDataURL('image/jpeg', 0.65);
+
+        if (mobileWsRef.current && mobileWsRef.current.readyState === WebSocket.OPEN) {
+          mobileWsRef.current.send(JSON.stringify({ image: b64, conf: 0.35 }));
+        } else {
+          // HTTP POST fallback
+          const resp = await fetch('/api/v1/mobile/detect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: b64, conf: 0.35 })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            handleMobileDetectionResult(data);
+          }
+        }
+      } catch (err) {
+        // Suppress frame grab error
+      } finally {
+        isMobileDetectingRef.current = false;
+      }
+    }, 380);
+
+    return () => {
+      if (mobileDetectTimerRef.current) {
+        clearInterval(mobileDetectTimerRef.current);
+        mobileDetectTimerRef.current = null;
+      }
+      if (mobileWsRef.current) {
+        try { mobileWsRef.current.close(); } catch (_) {}
+        mobileWsRef.current = null;
+      }
+    };
+  }, [isMonitoringActive, isPaused]);
+
   const startInferenceLoop = () => {
     if (processingLoopRef.current) clearInterval(processingLoopRef.current);
 
@@ -136,7 +292,7 @@ export default function FocusMonitor({
       try {
         await processSingleFrame();
       } catch (err) {
-        console.warn('[CogniTrace FocusMonitor] Frame processing error:', err);
+        console.warn('[LearnAI FocusMonitor] Frame processing error:', err);
       } finally {
         isEvaluatingRef.current = false;
       }
@@ -148,6 +304,21 @@ export default function FocusMonitor({
       clearInterval(processingLoopRef.current);
       processingLoopRef.current = null;
     }
+    if (mobileDetectTimerRef.current) {
+      clearInterval(mobileDetectTimerRef.current);
+      mobileDetectTimerRef.current = null;
+    }
+    if (mobileWsRef.current) {
+      try { mobileWsRef.current.close(); } catch (_) {}
+      mobileWsRef.current = null;
+    }
+    if (isMobilePausedLocalRef.current) {
+      isMobilePausedLocalRef.current = false;
+      if (onPlayVideo) onPlayVideo();
+    }
+    setMobileDetected(false);
+    setMobilePercentage(0);
+    setMobileBoxes([]);
     cameraService.stopCamera();
     setIsMonitoringActive(false);
   };
@@ -265,15 +436,6 @@ export default function FocusMonitor({
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Enable Focus Monitoring</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setShowDemoMode(true)}
-              className="yt-btn-secondary text-[11px] py-1.5 px-3"
-              title="Demo Mode for project presentations"
-            >
-              <Sparkles className="w-3 h-3 text-[#FF0000]" />
-              <span>Demo Mode</span>
-            </button>
           </div>
         </div>
       )}
@@ -292,12 +454,17 @@ export default function FocusMonitor({
             frameQuality={frameQuality}
             faceData={currentFaceData}
             videoElementRef={{ current: cameraService.videoElement }}
+            mobileDetected={mobileDetected}
+            mobilePercentage={mobilePercentage}
+            mobileConfidence={mobileConfidence}
+            mobileBoxes={mobileBoxes}
+            mobileAnnotatedFrame={mobileAnnotatedFrame}
             onOpenPrivacy={() => setShowPrivacyModal(true)}
             onOpenCalibration={() => setShowCalibrationModal(true)}
             onToggleDevPanel={() => setShowDevPanel(!showDevPanel)}
           />
 
-          {/* Quick Dev/Demo controls in footer */}
+          {/* Quick Dev controls in footer */}
           <div className="flex items-center justify-end gap-3 px-1 text-[11px] text-[#606060]">
             <button
               type="button"
@@ -306,14 +473,6 @@ export default function FocusMonitor({
             >
               <Terminal className="w-3 h-3 text-[#00E676]" />
               <span>{showDevPanel ? 'Hide Dev Metrics' : 'Dev Diagnostics'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowDemoMode(!showDemoMode)}
-              className="hover:text-[#FF0000] flex items-center gap-1 transition-colors"
-            >
-              <Sparkles className="w-3 h-3 text-[#FF0000]" />
-              <span>Demo Simulation</span>
             </button>
           </div>
         </div>
@@ -388,7 +547,7 @@ export default function FocusMonitor({
             </p>
 
             <p className="text-xs text-[#606060] leading-relaxed">
-              All facial detection and angle estimations execute strictly inside your web browser's memory using lightweight client-side models. CogniTrace sends only aggregated numeric telemetry scores to assist your learning feedback.
+              All facial detection and angle estimations execute strictly inside your web browser's memory using lightweight client-side models. LearnAI sends only aggregated numeric telemetry scores to assist your learning feedback.
             </p>
 
             <button
@@ -405,3 +564,4 @@ export default function FocusMonitor({
     </div>
   );
 }
+

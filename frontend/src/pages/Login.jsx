@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Play, LogIn, AlertCircle, ArrowRight, ShieldCheck, GraduationCap, School } from 'lucide-react';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 export default function Login() {
   const [identifier, setIdentifier] = useState('');
@@ -44,9 +45,9 @@ export default function Login() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-3">
         <div className="flex items-center justify-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-[#0F0F0F] flex items-center justify-center shadow-xs">
-            <span className="font-bold text-sm text-[#00C896]">CT</span>
+            <span className="font-bold text-sm text-[#00C896]">LAI</span>
           </div>
-          <span className="text-2xl font-bold text-[#0F0F0F] tracking-tight">CogniTrace</span>
+          <span className="text-2xl font-bold text-[#0F0F0F] tracking-tight">LearnAI</span>
         </div>
         <p className="text-center text-sm text-[#606060]">
           Adaptive Video Learning & Assessment Platform
@@ -69,6 +70,30 @@ export default function Login() {
               <span>{errorMessage}</span>
             </div>
           )}
+
+          {/* Prominent Continue with Google button */}
+          <div className="space-y-4 mb-5">
+            <GoogleSignInButton
+              onSuccess={(authenticatedUser) => {
+                if (authenticatedUser.role === 'student') {
+                  navigate('/student/home');
+                } else if (authenticatedUser.role === 'teacher') {
+                  navigate('/teacher/home');
+                } else if (authenticatedUser.role === 'admin') {
+                  navigate('/admin/dashboard');
+                }
+              }}
+              onError={(err) => setErrorMessage(err)}
+            />
+
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-[#E5E5E5] w-full" />
+              <span className="bg-[#FFFFFF] px-3 text-[11px] font-semibold text-[#909090] uppercase tracking-wider">
+                or sign in with ID
+              </span>
+              <div className="border-t border-[#E5E5E5] w-full" />
+            </div>
+          </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
@@ -116,7 +141,7 @@ export default function Login() {
           </form>
 
           <div className="mt-7 pt-5 border-t border-[#E5E5E5] space-y-3">
-            <p className="text-xs text-[#606060] text-center font-medium">New to CogniTrace? Select your role to register:</p>
+            <p className="text-xs text-[#606060] text-center font-medium">New to LearnAI? Select your role to register:</p>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <Link
                 to="/register/student"
@@ -138,6 +163,15 @@ export default function Login() {
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-[#909090] group-hover:text-[#0F0F0F] transition-transform group-hover:translate-x-0.5" />
               </Link>
+            </div>
+
+            <div className="pt-2 text-center">
+              <p className="text-xs text-[#909090]">
+                Are you an administrator?{' '}
+                <Link to="/admin/login" className="text-[#606060] hover:text-[#0F0F0F] font-semibold transition-colors">
+                  Admin login
+                </Link>
+              </p>
             </div>
           </div>
 

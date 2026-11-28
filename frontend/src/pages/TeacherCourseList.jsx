@@ -25,7 +25,7 @@ export default function TeacherCourseList() {
 
   const fetchCourses = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch('/api/v1/courses/my', {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -50,7 +50,7 @@ export default function TeacherCourseList() {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
 
     try {
       const res = await fetch(`/api/v1/courses/${deleteTarget.id}`, {

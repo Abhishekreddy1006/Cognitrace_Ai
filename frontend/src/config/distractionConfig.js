@@ -1,5 +1,5 @@
 /**
- * CogniTrace Focus & Attention Monitoring Configuration
+ * LearnAI Focus & Attention Monitoring Configuration
  * 
  * Centralized, configurable parameters for:
  * - Multi-signal contribution weights
@@ -27,8 +27,8 @@ export const distractionConfig = {
     sampleIntervalMs: 125,              // ~8 FPS
     briefMovementGraceSec: 2.0,         // Brief glance/head turn ignored (no false alert)
     attentionDriftThresholdSec: 4.0,    // Transition from FOCUSED to ATTENTION_DRIFT
-    distractedThresholdSec: 6.0,        // Transition to DISTRACTED
-    highDistractionDurationSec: 8.0,    // Transition to HIGH_DISTRACTION & trigger gentle notification
+    distractedThresholdSec: 6.0,        // Transition to DISTRALAIED
+    highDistractionDurationSec: 8.0,    // Transition to HIGH_DISTRALAIION & trigger gentle notification
     notificationCooldownSec: 35.0,      // Minimum delay between student notifications
     occlusionGraceSec: 3.0,             // Grace period for hand gesture/glasses adjustment before warning
     telemetrySyncIntervalMs: 3500,      // Throttled derived-data sync to backend
@@ -63,8 +63,8 @@ export const distractionConfig = {
   states: {
     FOCUSED: 'FOCUSED',
     ATTENTION_DRIFT: 'ATTENTION_DRIFT',
-    DISTRACTED: 'DISTRACTED',
-    HIGH_DISTRACTION: 'HIGH_DISTRACTION',
+    DISTRALAIED: 'DISTRALAIED',
+    HIGH_DISTRALAIION: 'HIGH_DISTRALAIION',
     INSUFFICIENT_VISIBILITY: 'INSUFFICIENT_VISIBILITY',
     MULTIPLE_FACES: 'MULTIPLE_FACES',
     CALIBRATING: 'CALIBRATING',

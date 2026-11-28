@@ -1,5 +1,5 @@
 /**
- * CogniTrace Camera Service
+ * LearnAI Camera Service
  * 
  * Manages privacy-preserving local webcam access, offscreen image preprocessing,
  * and real-time lighting quality evaluation.

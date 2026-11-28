@@ -21,7 +21,7 @@ export default function StudentTeacherCourses() {
 
   const fetchTeacherCourses = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/student/teachers/${teacherId}/courses`, {
         headers: { 'Authorization': `Bearer ${token}` }

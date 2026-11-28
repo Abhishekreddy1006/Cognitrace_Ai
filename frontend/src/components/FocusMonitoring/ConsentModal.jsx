@@ -28,7 +28,7 @@ export default function ConsentModal({ onEnable, onDismiss }) {
 
         {/* Core Description */}
         <p className="text-xs text-[#0F0F0F] leading-relaxed">
-          CogniTrace can analyze your camera feed locally to estimate attention and detect prolonged distraction during learning.
+          LearnAI can analyze your camera feed locally to estimate attention and detect prolonged distraction during learning.
         </p>
 
         {/* Strict Privacy Guarantee Box */}

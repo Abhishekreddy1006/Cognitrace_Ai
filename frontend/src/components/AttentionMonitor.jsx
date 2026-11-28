@@ -4,7 +4,7 @@ import FocusMonitor from './FocusMonitoring/FocusMonitor';
 /**
  * AttentionMonitor Wrapper
  * 
- * Provides backwards compatibility for existing imports in CogniTrace
+ * Provides backwards compatibility for existing imports in LearnAI
  * while providing the modular FocusMonitoring system.
  */
 export default function AttentionMonitor(props) {

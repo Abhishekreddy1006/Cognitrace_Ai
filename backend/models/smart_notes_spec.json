@@ -1,0 +1,47 @@
+{
+  "name": "AI Smart Notes Generator Specification",
+  "version": "2.0.0",
+  "architecture": "Multi-Stage Academic Structured Notes Engine",
+  "inputs": [
+    {
+      "source": "MongoDB course_transcripts",
+      "engine": "Faster-Whisper ASR",
+      "role": "Source transcript sentences, definitions, speaker topic transitions"
+    },
+    {
+      "source": "MongoDB concept_segments",
+      "role": "Hierarchical syllabus concept mapping, prerequisites, and temporal boundaries"
+    },
+    {
+      "source": "Claude / Gemini API",
+      "role": "Academic enrichment, textbook explanations, structured schema output"
+    }
+  ],
+  "content_rules": [
+    "Rule 1: Lecture-grounded content - retain all lecturer concepts, definitions, and technical explanations.",
+    "Rule 2: Academic enrichment - upgrade transcript speech into textbook-quality academic prose and clear examples.",
+    "Rule 3: No unsupported claims - zero hallucination, maintain factual fidelity to lecture domain."
+  ],
+  "sections_schema": {
+    "unit_title": "UNIT X: [TOPIC NAME]",
+    "subtitle": "Study Notes · Concept-wise Learning Material",
+    "sections": [
+      {
+        "section_number": "X.1, X.2, ...",
+        "title": "Section Title",
+        "concept_name": "Mapped Concept",
+        "explanation": "Textbook-grade academic prose",
+        "definitions": [{"term": "...", "definition": "...", "significance": "..."}],
+        "components_table": [{"name": "...", "function": "...", "details": "..."}],
+        "diagram_code": "mermaid syntax e.g. graph TD",
+        "equations": [{"formula": "LaTeX / Math", "description": "...", "variables": {}}],
+        "examples": ["Domain example 1", "..."]
+      }
+    ],
+    "quick_revision": [
+      "Core takeaway 1",
+      "Core takeaway 2",
+      "..."
+    ]
+  }
+}

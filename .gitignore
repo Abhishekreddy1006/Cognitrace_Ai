@@ -58,3 +58,6 @@ db_backup/
 
 # Archives
 *.zip
+
+# Local Ultralytics machine config
+backend/models/Ultralytics/

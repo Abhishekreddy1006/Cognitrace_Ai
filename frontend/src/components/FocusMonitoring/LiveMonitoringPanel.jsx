@@ -26,6 +26,11 @@ export default function LiveMonitoringPanel({
   frameQuality,
   faceData,
   videoElementRef,
+  mobileDetected = false,
+  mobilePercentage = 0.0,
+  mobileConfidence = 0.0,
+  mobileBoxes = [],
+  mobileAnnotatedFrame = null,
   onOpenPrivacy,
   onOpenCalibration,
   onToggleDevPanel
@@ -33,7 +38,14 @@ export default function LiveMonitoringPanel({
   const [showPreview, setShowPreview] = useState(false);
   const canvasRef = useRef(null);
 
-  // Render mini live landmark preview when expanded
+  // Automatically show camera preview when mobile is detected
+  useEffect(() => {
+    if (mobileDetected) {
+      setShowPreview(true);
+    }
+  }, [mobileDetected]);
+
+  // Render mini live landmark preview and mobile phone bounding boxes
   useEffect(() => {
     if (!showPreview || !canvasRef.current || !videoElementRef?.current) return;
 
@@ -74,8 +86,44 @@ export default function LiveMonitoringPanel({
         });
       }
     }
+
+    // Draw Mobile Phone Rectangular Bounding Box
+    if (mobileBoxes && mobileBoxes.length > 0) {
+      mobileBoxes.forEach(box => {
+        const boxFrameW = box.frame_width || vw;
+        const boxFrameH = box.frame_height || vh;
+        const scaleX = canvas.width / boxFrameW;
+        const scaleY = canvas.height / boxFrameH;
+        const bx = box.x * scaleX;
+        const by = box.y * scaleY;
+        const bw = box.width * scaleX;
+        const bh = box.height * scaleY;
+
+        // Draw red rectangular box around mobile phone
+        ctx.strokeStyle = '#FF0000';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        // Render label banner unflipped so text is readable
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(-1, 1);
+
+        const labelText = `MOBILE PHONE ${box.percentage}% (Conf ${Math.round(box.confidence)}%)`;
+        ctx.font = 'bold 9px sans-serif';
+        const tw = ctx.measureText(labelText).width;
+
+        ctx.fillStyle = '#FF0000';
+        ctx.fillRect(-bw, -17, Math.max(bw, tw + 8), 17);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(labelText, -bw + 4, -5);
+        ctx.restore();
+      });
+    }
+
     ctx.restore();
-  }, [showPreview, faceData, attentionState, videoElementRef]);
+  }, [showPreview, faceData, attentionState, videoElementRef, mobileBoxes]);
 
   const getStateBadge = () => {
     if (isPaused) {
@@ -185,6 +233,53 @@ export default function LiveMonitoringPanel({
             }`}
             style={{ width: `${focusLevel}%` }}
           />
+        </div>
+      </div>
+
+      {/* Real-Time YOLO Mobile Detection Indicator */}
+      <div className={`p-3 rounded-2xl border transition-all duration-300 ${
+        mobileDetected 
+          ? 'bg-[#FFEBEE] border-[#FF0000] shadow-sm ring-2 ring-[#FF0000]/20' 
+          : 'bg-[#F9F9F9] border-[#E5E5E5]'
+      }`}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 ${
+              mobileDetected ? 'bg-[#FF0000] text-white animate-pulse' : 'bg-[#E5E5E5] text-[#606060]'
+            }`}>
+              📱
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`text-xs font-bold ${mobileDetected ? 'text-[#C62828]' : 'text-[#0F0F0F]'}`}>
+                  {mobileDetected ? 'Mobile Phone Detected — Video Paused' : 'Mobile Detection'}
+                </span>
+                {mobileDetected ? (
+                  <span className="text-[10px] bg-[#FF0000] text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wider animate-pulse">
+                    Alert Active
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-[#2E7D32] bg-[#E8F5E9] px-2 py-0.5 rounded-full font-semibold">
+                    Clean (0.00%)
+                  </span>
+                )}
+              </div>
+              <p className={`text-[11px] mt-0.5 ${mobileDetected ? 'text-[#C62828] font-semibold' : 'text-[#606060]'}`}>
+                {mobileDetected 
+                  ? 'Voice Alert: "Mobile detected. Keep focused." • Remove mobile to automatically resume video' 
+                  : 'YOLO Camera monitoring active • Automatically pauses video when phone is detected'}
+              </p>
+            </div>
+          </div>
+
+          <div className="text-right pl-3 shrink-0">
+            <div className={`text-lg sm:text-xl font-mono font-black ${mobileDetected ? 'text-[#C62828]' : 'text-[#2E7D32]'}`}>
+              {Number(mobilePercentage || 0).toFixed(2)}%
+            </div>
+            <span className="text-[10px] text-[#606060] block -mt-0.5">
+              {mobileDetected ? `Area (${Number(mobileConfidence || 0).toFixed(1)}% Conf)` : 'Camera Area'}
+            </span>
+          </div>
         </div>
       </div>
 

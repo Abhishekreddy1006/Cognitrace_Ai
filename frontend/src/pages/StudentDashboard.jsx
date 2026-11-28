@@ -13,7 +13,9 @@ import {
   Compass,
   Video,
   User,
-  GraduationCap
+  GraduationCap,
+  TrendingUp,
+  Users
 } from 'lucide-react';
 
 export default function StudentDashboard() {
@@ -34,7 +36,7 @@ export default function StudentDashboard() {
   // Fetch authorized teachers for student's year
   const fetchTeachers = async () => {
     setLoadingTeachers(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch('/api/v1/student/teachers', {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -65,7 +67,7 @@ export default function StudentDashboard() {
 
     setIsSearching(true);
     setSearchErrorMessage('');
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
 
     try {
       const res = await fetch(`/api/v1/student/courses/search?query=${encodeURIComponent(term.trim())}`, {
@@ -128,10 +130,10 @@ export default function StudentDashboard() {
           <div className="flex items-center gap-3 shrink-0">
             <Link to="/student/dashboard" className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-[#0F0F0F] flex items-center justify-center shadow-xs">
-                <span className="font-bold text-xs text-[#00C896]">CT</span>
+                <span className="font-bold text-xs text-[#00C896]">LAI</span>
               </div>
               <span className="font-bold text-lg text-[#0F0F0F] tracking-tight hidden sm:inline">
-                CogniTrace
+                LearnAI
               </span>
             </Link>
             <span className="text-xs font-semibold px-2.5 py-0.5 bg-[#F2F2F2] text-[#606060] rounded-full">
@@ -170,6 +172,20 @@ export default function StudentDashboard() {
 
           {/* Right: User profile badge & Logout */}
           <div className="flex items-center gap-3 shrink-0">
+            {/* Virtual Study Room Collaborative Feature Button */}
+            <Link
+              to="/student/study-rooms"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 text-white text-xs font-bold hover:shadow-md hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
+              title="Enter Student Virtual Study Room"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Student Virtual Room</span>
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+              </span>
+            </Link>
+
             <div className="hidden md:flex items-center gap-2 text-xs font-medium text-[#606060] bg-[#F2F2F2] px-3 py-1.5 rounded-full">
               <GraduationCap className="w-3.5 h-3.5 text-[#0F0F0F]" />
               <span>{user?.year}</span>
@@ -227,9 +243,19 @@ export default function StudentDashboard() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-medium bg-[#FFFFFF] border border-[#E5E5E5] px-3.5 py-2 rounded-lg text-[#606060] self-start md:self-auto shadow-sm">
-              <Calendar className="w-3.5 h-3.5 text-[#FF0000]" />
-              <span>Current Term: {user?.year}</span>
+            <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
+              <div className="flex items-center gap-2 text-xs font-medium bg-[#FFFFFF] border border-[#E5E5E5] px-3.5 py-2 rounded-lg text-[#606060] shadow-sm">
+                <Calendar className="w-3.5 h-3.5 text-[#FF0000]" />
+                <span>Current Term: {user?.year}</span>
+              </div>
+              <Link
+                to="/student/performance"
+                className="flex items-center gap-2 text-xs font-semibold bg-[#FF0000] text-white hover:bg-[#D90000] px-3.5 py-2 rounded-lg shadow-sm transition-colors"
+                title="View Performance Sheet from Day 1 to Today"
+              >
+                <TrendingUp className="w-3.5 h-3.5 text-white" />
+                <span>Performance Sheet (Day 1 to Today)</span>
+              </Link>
             </div>
           </div>
         </section>

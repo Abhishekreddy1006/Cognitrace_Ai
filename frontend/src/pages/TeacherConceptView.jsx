@@ -33,7 +33,7 @@ export default function TeacherConceptView() {
 
   // Fetch course, transcript status, and concept status
   const fetchCourseAndStatus = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       // 1. Course Details
       const cRes = await fetch(`/api/v1/courses/${courseId}`, {
@@ -76,7 +76,7 @@ export default function TeacherConceptView() {
   };
 
   const fetchConcepts = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/courses/${courseId}/concepts`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -111,7 +111,7 @@ export default function TeacherConceptView() {
   const handleExtractConcepts = async () => {
     setActionLoading(true);
     setErrorMessage('');
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/courses/${courseId}/concepts/extract`, {
         method: 'POST',
@@ -141,7 +141,7 @@ export default function TeacherConceptView() {
   });
 
   const handleExport = async (format) => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     const endpoint = `/api/v1/teacher/courses/${courseId}/concepts/export?format=${format}`;
     try {
       const res = await fetch(endpoint, {

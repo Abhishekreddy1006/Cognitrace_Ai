@@ -1,5 +1,5 @@
 /**
- * CogniTrace Face Detection Service
+ * LearnAI Face Detection Service
  * 
  * In-browser face detection with multi-face detection guards,
  * occlusion handling, face bounding box geometry, and actionable alignment feedback.
@@ -30,7 +30,7 @@ class FaceDetectionService {
         this.isLoadingModel = false;
         return true;
       } catch (err) {
-        console.warn('[CogniTrace FaceDetection] BlazeFace model load warning:', err);
+        console.warn('[LearnAI FaceDetection] BlazeFace model load warning:', err);
         this.isLoadingModel = false;
       }
     }
@@ -64,7 +64,7 @@ class FaceDetectionService {
       try {
         predictions = await this.model.estimateFaces(videoElement, false);
       } catch (e) {
-        console.warn('[CogniTrace FaceDetection] Model inference error:', e);
+        console.warn('[LearnAI FaceDetection] Model inference error:', e);
       }
     }
 

@@ -1,3 +1,13 @@
+---
+title: CogniTrace
+emoji: 🧠
+colorFrom: indigo
+colorTo: green
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
 # CogniTrace Intelligent Learning Analytics Platform
 
 A comprehensive educational-video interaction analytics platform featuring **Evidence-Aware Concept-Level Student Modeling** and **Closed-Loop Adaptive Assessment**.
@@ -214,3 +224,37 @@ The following modules are explicitly out of scope for the current foundation pha
 - [ ] Pause popups & Concept extraction
 - [ ] Dataset Export utilities
 - [ ] Quiz / Knowledge Tracing / RAG / LLM modules
+
+---
+
+## 12. Deploying to Hugging Face Spaces (Free Gradio SDK or Docker)
+
+Because Hugging Face gates the **Docker** SDK behind paid plans, this repository is configured to run on the **free Gradio SDK** (`sdk: gradio`, `app_file: app.py`) using root [`app.py`](app.py), [`requirements.txt`](requirements.txt), [`packages.txt`](packages.txt), and the pre-built React frontend in `backend/frontend_dist/`. (A [`Dockerfile`](Dockerfile) is also included if you deploy on a paid Docker Space.)
+
+### Required Space Secrets / Variables
+In your Hugging Face Space **Settings → Variables and secrets**, configure:
+
+| Key | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `MONGODB_URL` | Secret | Yes | Cloud MongoDB URI (e.g., MongoDB Atlas `mongodb+srv://...`) |
+| `MONGODB_DB_NAME` | Variable | No | Database name (default: `cognitrace_db`) |
+| `SECRET_KEY` | Secret | Yes | Random 32+ character JWT signing secret |
+| `GEMINI_API_KEY` | Secret | Recommended | Google Gemini API key for transcript cleaning / concept & question generation |
+| `ANTHROPIC_API_KEY` | Secret | Optional | Anthropic Claude API key (if using Claude) |
+| `ANTHROPIC_WORKSPACE_ID` | Secret | Optional | Anthropic workspace ID (for identity-linked keys) |
+| `WHISPER_MODEL_SIZE` | Variable | No | Faster-Whisper model size (default: `tiny`) |
+| `CORS_ORIGINS` | Variable | No | Comma-separated allowed origins if accessed externally |
+
+### Deployment Steps (Free Gradio Space)
+1. On Hugging Face Spaces, select **Gradio** (Blank template) as your Space SDK.
+2. Add your Space Secrets (`MONGODB_URL`, `SECRET_KEY`, and `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`) in Space Settings.
+3. If you change frontend code later, rebuild before pushing so `backend/frontend_dist` stays up to date:
+   ```bash
+   cd frontend && npm run build
+   ```
+   Then copy `frontend/dist` to `backend/frontend_dist`.
+4. Push this repository (without `.env` files) to your Space remote:
+   ```bash
+   git remote add hf https://huggingface.co/spaces/<your-username>/<your-space-name>
+   git push hf main
+   ```

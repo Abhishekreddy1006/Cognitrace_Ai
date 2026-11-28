@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "C:\\Users\\DELL\\Downloads\\CogniTrace-main (10)\\CogniTrace-main (7)\\datasets",
+  "weights_dir": "C:\\Users\\DELL\\Downloads\\CogniTrace-main (10)\\CogniTrace-main (7)\\CogniTrace-main\\weights",
+  "runs_dir": "C:\\Users\\DELL\\Downloads\\CogniTrace-main (10)\\CogniTrace-main (7)\\CogniTrace-main\\runs",
+  "uuid": "cee2a995699098d00998d1eb2233b1442fef5b868baa7bde276490b4b8504f60",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

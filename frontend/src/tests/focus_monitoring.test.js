@@ -1,5 +1,5 @@
-/**
- * CogniTrace Focus Monitoring Comprehensive Test Suite
+﻿/**
+ * LearnAI Focus Monitoring Comprehensive Test Suite
  * 
  * Tests:
  * 1. Camera & Lighting Robustness (Dark, Normal, Excessive Brightness, Backlighting)
@@ -31,7 +31,7 @@ function assert(condition, message) {
 
 async function runTests() {
   console.log('='.repeat(70));
-  console.log('RUNNING COGNITRACE FOCUS MONITORING VERIFICATION SUITE');
+  console.log('RUNNING LearnAI FOCUS MONITORING VERIFICATION SUITE');
   console.log('='.repeat(70));
 
   // -------------------------------------------------------------
@@ -143,10 +143,10 @@ async function runTests() {
     currentTimeSec: 84,
     playerState: 1
   });
-  assert(step3.state === 'HIGH_DISTRACTION', `Persistent 8.5s distraction transitions to HIGH_DISTRACTION (state: ${step3.state})`);
+  assert(step3.state === 'HIGH_DISTRALAIION', `Persistent 8.5s distraction transitions to HIGH_DISTRALAIION (state: ${step3.state})`);
   assert(step3.notification !== null, 'Gentle explainable notification triggered after 8 seconds');
   assert(step3.notification.reasons.length > 0, 'Notification includes explainable observation reasons');
-  assert(step3.notification.type === 'HIGH_DISTRACTION', 'Notification type is HIGH_DISTRACTION');
+  assert(step3.notification.type === 'HIGH_DISTRALAIION', 'Notification type is HIGH_DISTRALAIION');
 
   // Scenario D: Restored Attention -> State returns to FOCUSED with recovery message
   const step4 = distractionService.evaluate({
@@ -229,3 +229,4 @@ runTests().catch(err => {
   console.error('Fatal Test Error:', err);
   process.exit(1);
 });
+

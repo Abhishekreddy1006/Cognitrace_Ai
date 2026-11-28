@@ -18,13 +18,17 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Redirect to appropriate login page based on required role
+    const loginPath = requiredRole === 'admin' ? '/admin/login' : '/login';
+    return <Navigate to={loginPath} replace />;
   }
 
   if (requiredRole && user.role !== requiredRole) {
     // Redirect unauthorized cross-role attempts to their correct home route
-    const fallbackPath = user.role === 'student' ? '/student/home' : '/teacher/home';
-    return <Navigate to={fallbackPath} replace />;
+    if (user.role === 'student') return <Navigate to="/student/home" replace />;
+    if (user.role === 'teacher') return <Navigate to="/teacher/home" replace />;
+    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return children;

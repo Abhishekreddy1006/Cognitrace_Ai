@@ -38,7 +38,7 @@ export default function TeacherTranscriptView() {
   const pollTimerRef = useRef(null);
 
   const fetchTranscript = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     if (!token) return;
 
     try {
@@ -81,7 +81,7 @@ export default function TeacherTranscriptView() {
   };
 
   const checkStatus = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     if (!token) return;
 
     try {
@@ -128,7 +128,7 @@ export default function TeacherTranscriptView() {
   const handleGenerate = async () => {
     setIsGenerating(true);
     setErrorMessage('');
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/courses/${courseId}/transcript/generate`, {
         method: 'POST',
@@ -151,7 +151,7 @@ export default function TeacherTranscriptView() {
   const handleRegenerate = async () => {
     setIsGenerating(true);
     setErrorMessage('');
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/courses/${courseId}/transcript/regenerate`, {
         method: 'POST',
@@ -180,7 +180,7 @@ export default function TeacherTranscriptView() {
   };
 
   const handleExport = async (format) => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     const endpoint = `/api/v1/teacher/courses/${courseId}/transcript/export?format=${format}`;
     try {
       const res = await fetch(endpoint, {

@@ -64,7 +64,7 @@ export default function TeacherStudentDatasetView() {
 
   // Helper for downloading files securely with auth token
   const handleExport = async (datasetType, format) => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     let endpoint = "";
     
     // Construct exact endpoints based on Phase
@@ -119,7 +119,7 @@ export default function TeacherStudentDatasetView() {
 
   // Fetch available courses for this student
   const fetchStudentCourses = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/students/${rollNumber}/courses`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -139,7 +139,7 @@ export default function TeacherStudentDatasetView() {
   // Fetch Phase 5 interaction telemetry
   const fetchInteractions = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     let url = `/api/v1/teacher/students/${rollNumber}/interactions?course_id=${selectedCourseId}&event_type=${selectedEventType}`;
     
     try {
@@ -163,7 +163,7 @@ export default function TeacherStudentDatasetView() {
   // Fetch Phase 7 concept-event mappings
   const fetchConceptMappings = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     let url = `/api/v1/teacher/students/${rollNumber}/concept-mappings?course_id=${selectedCourseId}&event_type=${selectedEventType}&search=${encodeURIComponent(searchQuery)}`;
     
     try {
@@ -187,7 +187,7 @@ export default function TeacherStudentDatasetView() {
   // Fetch Phase 8 Difficulty data
   const fetchDifficulty = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     let url = `/api/v1/teacher/students/${rollNumber}/difficulty?course_id=${selectedCourseId}&search=${encodeURIComponent(searchQuery)}`;
     
     if (selectedDifficultyLevel !== "ALL") {
@@ -219,7 +219,7 @@ export default function TeacherStudentDatasetView() {
     setLoading(true);
     setErrorMessage('');
     try {
-      const token = localStorage.getItem('cognitrace_token');
+      const token = localStorage.getItem('learnai_token');
       const data = await getStudentQuizResults(rollNumber, selectedCourseId, token);
       setQuizResults(data);
     } catch (err) {

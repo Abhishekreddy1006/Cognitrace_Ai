@@ -43,7 +43,7 @@ export default function TeacherDatasetDetail() {
   const fetchData = async (pageNum = 1, searchQuery = search) => {
     setLoading(true);
     setError(null);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const qs = new URLSearchParams({
         page: pageNum,
@@ -78,7 +78,7 @@ export default function TeacherDatasetDetail() {
 
   const handleDeleteConfirm = async () => {
     setDeleteModal(prev => ({ ...prev, loading: true, error: null }));
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch(`/api/v1/teacher/datasets/${datasetType}/record/${deleteModal.item._id}`, {
         method: 'DELETE',

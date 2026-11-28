@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Database, 
@@ -54,7 +54,7 @@ export default function TeacherDatasetManagement() {
   const [exporting, setExporting] = useState(null); // stores dataset id
 
   const fetchSummary = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     if (!token) return;
     try {
       const res = await fetch('/api/v1/teacher/datasets/summary', {
@@ -75,7 +75,7 @@ export default function TeacherDatasetManagement() {
   }, []);
 
   const handleGlobalExport = async (datasetId, format = 'csv') => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     if (!token) return;
     
     setExporting(datasetId);
@@ -95,7 +95,7 @@ export default function TeacherDatasetManagement() {
       a.href = url;
 
       const disposition = res.headers.get('content-disposition');
-      let filename = `cognitrace_${datasetId}_dataset.${format}`;
+      let filename = `LearnAI_${datasetId}_dataset.${format}`;
       if (disposition && disposition.indexOf('attachment') !== -1) {
         const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
         const matches = filenameRegex.exec(disposition);
@@ -131,7 +131,7 @@ export default function TeacherDatasetManagement() {
               </div>
               <div>
                 <h1 className="font-bold text-sm text-[#0F0F0F]">Dataset Management</h1>
-                <p className="text-xs text-[#606060]">View and Export CogniTrace Datasets</p>
+                <p className="text-xs text-[#606060]">View and Export LearnAI Datasets</p>
               </div>
             </div>
           </div>
@@ -200,3 +200,4 @@ export default function TeacherDatasetManagement() {
     </div>
   );
 }
+

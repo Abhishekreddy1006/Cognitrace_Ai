@@ -36,7 +36,7 @@ export default function AddCourse() {
     }
 
     setIsSubmitting(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
 
     try {
       const res = await fetch('/api/v1/courses', {

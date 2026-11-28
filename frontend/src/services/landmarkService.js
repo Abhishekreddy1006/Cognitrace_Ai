@@ -1,5 +1,5 @@
 /**
- * CogniTrace Facial Landmark & 3D Pose Extraction Service
+ * LearnAI Facial Landmark & 3D Pose Extraction Service
  * 
  * Computes:
  * - 3D Head Pose: Yaw, Pitch, Roll (in degrees)

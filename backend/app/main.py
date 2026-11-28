@@ -1,10 +1,14 @@
+import os
+import pathlib
 import logging
 import asyncio
+from typing import Optional
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.db.mongodb import connect_to_mongo, close_mongo_connection
@@ -148,10 +152,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 # Static files for Attention Monitoring & Lecture UI
-import pathlib
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-
 _STATIC_DIR = pathlib.Path(__file__).parent / "static"
 if _STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
@@ -170,13 +170,54 @@ async def lecture_ui():
     )
 
 
-@app.get("/")
-async def root():
-    """Root landing endpoint."""
-    return {
-        "message": "Welcome to CogniTrace Dataset Collection Platform API Foundation",
-        "health_check": f"{settings.API_V1_STR}/health",
-        "lecture_portal": "/lecture",
-        "documentation": "/docs"
-    }
+def _resolve_frontend_dist_dir() -> Optional[pathlib.Path]:
+    """Locate the built Vite frontend directory when deployed as a unified container."""
+    env_dir = os.getenv("FRONTEND_DIST_DIR")
+    candidates = []
+    if env_dir:
+        candidates.append(pathlib.Path(env_dir))
+    backend_dir = pathlib.Path(__file__).resolve().parent.parent.parent
+    candidates.extend([
+        backend_dir / "frontend_dist",
+        backend_dir.parent / "frontend" / "dist",
+    ])
+    for candidate in candidates:
+        if (candidate / "index.html").is_file():
+            return candidate.resolve()
+    return None
+
+
+_FRONTEND_DIST_DIR = _resolve_frontend_dist_dir()
+
+if _FRONTEND_DIST_DIR is not None:
+    _FRONTEND_ASSETS_DIR = _FRONTEND_DIST_DIR / "assets"
+    if _FRONTEND_ASSETS_DIR.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_FRONTEND_ASSETS_DIR)), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    async def serve_spa_root():
+        """Serve the compiled React frontend entrypoint."""
+        return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa_fallback(full_path: str):
+        """Serve static frontend files if present, otherwise fall back to React Router index.html."""
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found.")
+
+        candidate = (_FRONTEND_DIST_DIR / full_path).resolve()
+        if candidate.is_relative_to(_FRONTEND_DIST_DIR) and candidate.is_file():
+            return FileResponse(str(candidate))
+
+        return FileResponse(str(_FRONTEND_DIST_DIR / "index.html"))
+else:
+    @app.get("/")
+    async def root():
+        """Root landing endpoint when running backend standalone without a frontend build."""
+        return {
+            "message": "Welcome to CogniTrace Dataset Collection Platform API Foundation",
+            "health_check": f"{settings.API_V1_STR}/health",
+            "lecture_portal": "/lecture",
+            "documentation": "/docs"
+        }
 

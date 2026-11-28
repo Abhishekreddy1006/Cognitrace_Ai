@@ -1,5 +1,5 @@
 /**
- * CogniTrace Privacy-Preserving Telemetry Service
+ * LearnAI Privacy-Preserving Telemetry Service
  * 
  * Strict Privacy Guarantee:
  * - Only derived numerical features, durations, timestamps, and state enums are transmitted.
@@ -8,7 +8,7 @@
 
 function getToken() {
   if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem('cognitrace_token');
+    return localStorage.getItem('learnai_token');
   }
   return null;
 }
@@ -27,7 +27,7 @@ class TelemetryService {
   async sendAttentionTelemetry(courseId, videoTimestamp, payload) {
     // Strict Privacy Assertion: Ensure no image data or media streams are included
     if (payload.image || payload.frame || payload.rawVideo || payload.audioBlob) {
-      console.warn('[CogniTrace Privacy Guard] Stripped raw media from telemetry payload before transmission.');
+      console.warn('[LearnAI Privacy Guard] Stripped raw media from telemetry payload before transmission.');
       delete payload.image;
       delete payload.frame;
       delete payload.rawVideo;
@@ -70,7 +70,7 @@ class TelemetryService {
       }
     } catch (err) {
       // Graceful offline degradation
-      console.warn('[CogniTrace Telemetry] Failed to send attention telemetry:', err.message);
+      console.warn('[LearnAI Telemetry] Failed to send attention telemetry:', err.message);
     }
     return null;
   }
@@ -131,7 +131,7 @@ class TelemetryService {
         body: JSON.stringify({ events: eventsToSend })
       });
     } catch (err) {
-      console.warn('[CogniTrace Telemetry] Batch sync failed:', err.message);
+      console.warn('[LearnAI Telemetry] Batch sync failed:', err.message);
     }
   }
 
@@ -150,7 +150,7 @@ class TelemetryService {
         return await res.json();
       }
     } catch (err) {
-      console.warn('[CogniTrace Telemetry] Failed to fetch attention summary:', err.message);
+      console.warn('[LearnAI Telemetry] Failed to fetch attention summary:', err.message);
     }
     return null;
   }
@@ -171,7 +171,7 @@ class TelemetryService {
         return data.concepts || [];
       }
     } catch (err) {
-      console.warn('[CogniTrace Telemetry] Failed to fetch course concepts:', err.message);
+      console.warn('[LearnAI Telemetry] Failed to fetch course concepts:', err.message);
     }
     return [];
   }

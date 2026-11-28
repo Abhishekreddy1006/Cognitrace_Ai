@@ -1,5 +1,5 @@
 /**
- * CogniTrace Multi-Signal Distraction & Attention Engine
+ * LearnAI Multi-Signal Distraction & Attention Engine
  * 
  * Synthesizes:
  * - 3D Head Pose deviation from personal baseline
@@ -9,7 +9,7 @@
  * - Video player interaction telemetry (pausing, seeking, rewind/replay)
  * 
  * Implements the 4-stage State Machine:
- * FOCUSED -> ATTENTION_DRIFT -> DISTRACTED -> HIGH_DISTRACTION -> (Recovery)
+ * FOCUSED -> ATTENTION_DRIFT -> DISTRALAIED -> HIGH_DISTRALAIION -> (Recovery)
  */
 
 import { distractionConfig } from '../config/distractionConfig.js';
@@ -185,10 +185,10 @@ class DistractionService {
     } else if (this.distractionDuration < distractionConfig.temporal.attentionDriftThresholdSec) {
       this.currentState = distractionConfig.states.ATTENTION_DRIFT;
     } else if (this.distractionDuration < distractionConfig.temporal.highDistractionDurationSec) {
-      this.currentState = distractionConfig.states.DISTRACTED;
+      this.currentState = distractionConfig.states.DISTRALAIED;
     } else {
-      // Persistent high distraction (>= 8s) -> HIGH_DISTRACTION
-      this.currentState = distractionConfig.states.HIGH_DISTRACTION;
+      // Persistent high distraction (>= 8s) -> HIGH_DISTRALAIION
+      this.currentState = distractionConfig.states.HIGH_DISTRALAIION;
 
       // Check notification cooldown (Requirement 14)
       const elapsedSinceNotification = (now - this.lastNotificationTime) / 1000;
@@ -201,7 +201,7 @@ class DistractionService {
         if (this.distractionDuration >= 8) explanationReasons.push(`Observed for approximately ${Math.round(this.distractionDuration)} seconds`);
 
         notificationToTrigger = {
-          type: 'HIGH_DISTRACTION',
+          type: 'HIGH_DISTRALAIION',
           title: 'Attention Drift Detected',
           message: 'You may be distracted. Consider returning your attention to the lecture.',
           reasons: explanationReasons,
@@ -215,14 +215,14 @@ class DistractionService {
           videoTimeSec: currentTimeSec || 0,
           duration: Math.round(this.distractionDuration),
           score: this.distractionScore,
-          state: distractionConfig.states.HIGH_DISTRACTION,
+          state: distractionConfig.states.HIGH_DISTRALAIION,
           reasons: explanationReasons
         });
       }
     }
 
     // Check for Recovery Transition
-    if (prevTransitionState === distractionConfig.states.HIGH_DISTRACTION && this.currentState === distractionConfig.states.FOCUSED) {
+    if (prevTransitionState === distractionConfig.states.HIGH_DISTRALAIION && this.currentState === distractionConfig.states.FOCUSED) {
       notificationToTrigger = {
         type: 'RECOVERY',
         title: 'Focus Restored',

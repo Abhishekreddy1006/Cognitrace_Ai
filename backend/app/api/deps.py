@@ -13,6 +13,7 @@ async def get_current_user(
     """
     Dependency to authenticate request via JWT Bearer Token.
     Returns authenticated user payload along with database profile.
+    Supports roles: student, teacher, admin.
     """
     token = credentials.credentials
     payload = decode_access_token(token)
@@ -29,7 +30,7 @@ async def get_current_user(
 
     database = await get_database()
     user = await database.users.find_one({"identifier": identifier})
-    
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -37,19 +38,22 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Fetch role profile
+    # Fetch role-specific profile
     profile = None
     if role == "student":
         profile = await database.students.find_one({"user_id": str(user["_id"])})
     elif role == "teacher":
         profile = await database.teachers.find_one({"user_id": str(user["_id"])})
+    elif role == "admin":
+        profile = await database.admins.find_one({"user_id": str(user["_id"])})
 
     return {
         "id": str(user["_id"]),
         "identifier": user["identifier"],
         "role": user["role"],
+        "email": user.get("email"),
         "name": profile.get("name") if profile else "",
-        "year": profile.get("year") if profile else "",
+        "year": profile.get("year") if profile else None,
         "subject": profile.get("subject") if profile and role == "teacher" else None,
     }
 

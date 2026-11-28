@@ -9,6 +9,7 @@ export default function StudentRegister() {
   const [formData, setFormData] = useState({
     roll_number: '',
     name: '',
+    email: '',
     year: '1st Year',
     password: '',
     confirm_password: ''
@@ -29,6 +30,7 @@ export default function StudentRegister() {
 
     const cleanRoll = formData.roll_number.trim().toUpperCase();
     const cleanName = formData.name.trim();
+    const cleanEmail = (formData.email || '').trim().toLowerCase();
 
     if (!cleanRoll) {
       setErrorMessage('Roll Number is required.');
@@ -42,6 +44,17 @@ export default function StudentRegister() {
 
     if (!cleanName) {
       setErrorMessage('Student Name is required.');
+      return;
+    }
+
+    if (!cleanEmail) {
+      setErrorMessage('Email address is required.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      setErrorMessage('Please enter a valid email address.');
       return;
     }
 
@@ -65,6 +78,7 @@ export default function StudentRegister() {
       await registerStudent({
         roll_number: cleanRoll,
         name: cleanName,
+        email: cleanEmail,
         year: formData.year,
         password: formData.password,
         confirm_password: formData.confirm_password
@@ -92,7 +106,7 @@ export default function StudentRegister() {
           </div>
           <h1 className="text-2xl font-bold text-[#0F0F0F] tracking-tight">Student Registration</h1>
         </div>
-        <p className="text-xs text-[#606060]">Join the CogniTrace Adaptive Learning Platform</p>
+        <p className="text-xs text-[#606060]">Join the LearnAI Adaptive Learning Platform</p>
       </div>
 
       <div className="mt-5 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
@@ -137,6 +151,24 @@ export default function StudentRegister() {
                 disabled={isSubmitting}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#FFFFFF] border border-[#CCCCCC] text-[#0F0F0F] placeholder-[#909090] text-sm focus:outline-none focus:border-[#0F0F0F] focus:ring-1 focus:ring-[#0F0F0F] transition-all"
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#0F0F0F] mb-1 uppercase tracking-wide">
+                Email Address
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="e.g. yourname@gmail.com"
+                disabled={isSubmitting}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#FFFFFF] border border-[#CCCCCC] text-[#0F0F0F] placeholder-[#909090] text-sm focus:outline-none focus:border-[#0F0F0F] focus:ring-1 focus:ring-[#0F0F0F] transition-all"
+              />
+              <p className="text-[11px] text-[#606060] mt-1">
+                <strong className="text-[#4285F4]">Note:</strong> This email must match the Google account you will use for future Google Sign-In.
+              </p>
             </div>
 
             <div>

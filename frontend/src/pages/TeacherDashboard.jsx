@@ -12,7 +12,6 @@ import {
   ExternalLink,
   Database,
   Calendar,
-  Layers,
   BookOpen
 } from 'lucide-react';
 
@@ -23,7 +22,7 @@ export default function TeacherDashboard() {
   const [loading, setLoading] = useState(true);
 
   const fetchRecentCourses = async () => {
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     if (!token) return;
     try {
       const res = await fetch('/api/v1/courses/my', {
@@ -57,10 +56,10 @@ export default function TeacherDashboard() {
           <div className="flex items-center space-x-3">
             <Link to="/teacher/dashboard" className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-[#0F0F0F] flex items-center justify-center shadow-xs">
-                <span className="font-bold text-xs text-[#00C896]">CT</span>
+                <span className="font-bold text-xs text-[#00C896]">LAI</span>
               </div>
               <span className="font-bold text-lg text-[#0F0F0F] tracking-tight hidden sm:inline">
-                CogniTrace Studio
+                LearnAI Studio
               </span>
             </Link>
             <span className="text-xs font-semibold px-2.5 py-0.5 bg-[#F2F2F2] text-[#606060] rounded-full">
@@ -121,19 +120,12 @@ export default function TeacherDashboard() {
                 <Database className="w-4 h-4 text-[#0F0F0F]" />
                 <span>Datasets</span>
               </Link>
-              <Link
-                to="/teacher/research"
-                className="yt-btn-primary text-xs py-2 px-3.5 font-semibold"
-              >
-                <Layers className="w-4 h-4" />
-                <span>Research Analytics</span>
-              </Link>
             </div>
           </div>
         </section>
 
         {/* Action / Studio Navigation Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           
           {/* Card 1: Add Course */}
           <Link
@@ -192,26 +184,9 @@ export default function TeacherDashboard() {
             </div>
           </Link>
 
-          {/* Card 4: Research Analytics */}
-          <Link
-            to="/teacher/research"
-            className="group yt-card p-5 rounded-xl flex flex-col justify-between space-y-3 block cursor-pointer bg-[#FFEBEE]/30 border-[#FFCDD2]"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-full bg-[#FFEBEE] flex items-center justify-center text-[#FF0000]">
-                <Layers className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#FF0000] transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#0F0F0F] group-hover:text-[#FF0000] transition-colors">Research & Evidence</h2>
-              <p className="text-xs text-[#606060] mt-1 leading-relaxed">
-                Configure ablation experiments, weights, temporal decay, and evaluate learning gains.
-              </p>
-            </div>
-          </Link>
 
         </section>
+
 
         {/* Course Summary Section */}
         <section className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 sm:p-6 space-y-4 shadow-sm">

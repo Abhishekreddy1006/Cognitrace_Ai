@@ -9,7 +9,8 @@ import {
   AlertCircle,
   Search,
   Calendar,
-  ChevronRight
+  ChevronRight,
+  TrendingUp
 } from 'lucide-react';
 
 export default function TeacherStudentList() {
@@ -21,7 +22,7 @@ export default function TeacherStudentList() {
 
   const fetchStudents = async () => {
     setLoading(true);
-    const token = localStorage.getItem('cognitrace_token');
+    const token = localStorage.getItem('learnai_token');
     try {
       const res = await fetch('/api/v1/students/my-year', {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -134,9 +135,19 @@ export default function TeacherStudentList() {
                       </td>
                       <td className="p-4 font-semibold text-[#0F0F0F]">{s.name}</td>
                       <td className="p-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2F2F2] text-[#606060] text-xs font-medium">
-                          <Calendar className="w-3 h-3 text-[#909090]" /> {s.year}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2F2F2] text-[#606060] text-xs font-medium">
+                            <Calendar className="w-3 h-3 text-[#909090]" /> {s.year}
+                          </span>
+                          <Link
+                            to={`/teacher/students/${s.roll_number}/performance`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-colors"
+                            title="View Day 1 to Today Performance Sheet"
+                          >
+                            <TrendingUp className="w-3 h-3 text-emerald-600" />
+                            <span>Performance Sheet</span>
+                          </Link>
+                        </div>
                       </td>
                       <td className="py-4 px-5 text-right">
                         <Link
