@@ -1,10 +1,17 @@
 import logging
+import re
 from typing import Optional
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import ConnectionFailure, ServerSelectionTimeoutError
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _redact_mongo_uri(uri: str) -> str:
+    """Mask credentials before logging a MongoDB connection URI."""
+    return re.sub(r"://([^:@/]+):([^@/]+)@", "://***:***@", uri)
 
 
 class Database:
@@ -116,15 +123,20 @@ async def connect_to_mongo():
     
     Always creates a fresh AsyncIOMotorClient, discarding any stale or closed client.
     """
-    logger.info("Initializing MongoDB connection to %s...", settings.MONGODB_URL)
+    safe_uri = _redact_mongo_uri(settings.MONGODB_URL)
+    logger.info("Initializing MongoDB connection to %s...", safe_uri)
     # Discard any old/closed client before creating a fresh one
     db.client = None
     try:
-        new_client = AsyncIOMotorClient(
-            settings.MONGODB_URL,
-            serverSelectionTimeoutMS=5000,
-            uuidRepresentation="standard"
-        )
+        client_kwargs = {
+            "serverSelectionTimeoutMS": 5000,
+            "uuidRepresentation": "standard",
+        }
+        lower_uri = settings.MONGODB_URL.lower()
+        if settings.MONGODB_URL.startswith("mongodb+srv://") or "tls=true" in lower_uri or "ssl=true" in lower_uri:
+            client_kwargs["tlsCAFile"] = certifi.where()
+
+        new_client = AsyncIOMotorClient(settings.MONGODB_URL, **client_kwargs)
         # Verify connection status
         await new_client.admin.command('ping')
         db.client = new_client
@@ -135,7 +147,7 @@ async def connect_to_mongo():
         logger.warning(
             "Could not establish initial connection to MongoDB at %s: %s. "
             "Application will run, but database features will fail gracefully until MongoDB is active.",
-            settings.MONGODB_URL,
+            safe_uri,
             err
         )
     except Exception as err:
